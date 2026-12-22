@@ -23,6 +23,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Changed
 - The App Group and the widget link scheme now come from `APP_GROUP_ID` / `PALETTE_URL_SCHEME` in `Config/*.xcconfig` (entitlements and Info.plist) instead of being hardcoded; stable values are unchanged.
 
+### Fixed
+- `git push` from a linked worktree with the hooks on (`make hooks`) no longer lets `make check` write to the repository. git runs the pre-push hook with `GIT_DIR` set there, so the tests' throwaway `git -C` repositories were this one: they added commits, tags and branches and set `core.bare=true`, which broke `git status` in the main checkout. `.githooks/pre-push` now clears every variable `git rev-parse --local-env-vars` names before `make check`; `make pre-push-test` (in `make check`) pushes from a worktree of a throwaway copy and checks nothing changed.
+
 ## [0.2.0] - 2026-10-20
 
 ### Added
