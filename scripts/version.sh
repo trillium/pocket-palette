@@ -20,7 +20,7 @@ if [ -n "$desc" ]; then
 else
   tag="0.0.0"; ahead="$count"; sha="$(g rev-parse --short HEAD 2>/dev/null || echo unknown)"
 fi
-printf '%s' "$tag" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: tag '$tag' is not numeric X.Y.Z" >&2; exit 1; }
+grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tag" || { echo "error: tag '$tag' is not numeric X.Y.Z" >&2; exit 1; }
 
 IFS=. read -r maj min pat <<EOT
 $tag

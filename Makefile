@@ -3,7 +3,7 @@ SHELL := /bin/bash
 LEDGER ?= $(HOME)/.ios-install-ledger.tsv
 SCRIPT_FILES := $(wildcard scripts/*.sh) $(wildcard .githooks/*)
 
-.PHONY: help doctor generate build device-compile test ota-test ota ota-serve beta-test ship-gate-test unmerged-test unmerged ship-gate phone-session-test phone-session beta stable-install archive archive-unsigned upload version release test-version check lint shell secrets hooks clean
+.PHONY: help doctor generate build device-compile test ota-test ota ota-serve beta-test ship-gate-test unmerged-test unmerged ship-gate phone-session-test phone-session beta stable-install archive archive-unsigned upload version release test-version check lint shell secrets secrets-test hooks clean
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/'
 
@@ -56,7 +56,7 @@ archive-unsigned: ## unsigned archive: proves it compiles, cannot be uploaded
 upload: ## TestFlight upload; DRY RUN unless CONFIRM=1
 	CONFIRM_UPLOAD=$(if $(CONFIRM),1,0) scripts/upload.sh
 
-check: shell lint secrets test-version ota-test beta-test ship-gate-test unmerged-test phone-session-test demo-engine-test test ## the single green gate; must pass at every commit
+check: shell lint secrets secrets-test test-version ota-test beta-test ship-gate-test unmerged-test phone-session-test demo-engine-test test ## the single green gate; must pass at every commit
 shell: ## syntax + shellcheck
 	@for f in $(SCRIPT_FILES); do bash -n "$$f" || exit 1; done
 	shellcheck -x $(SCRIPT_FILES)
@@ -64,6 +64,8 @@ lint: ## swiftlint, warnings are errors
 	swiftlint lint --strict --quiet
 secrets: ## block signing material and credentials in tracked files
 	scripts/check-secrets.sh --tracked
+secrets-test: ## the secrets check blocks a credential at the top of a large file
+	scripts/test-check-secrets.sh
 demo-engine: ## run the reference Mac engine (HOST=<tailnet ip> PORT=7777 DRY_RUN=1); see tools/demo-engine/README.md
 	python3 tools/demo-engine/engine.py --host $(or $(HOST),127.0.0.1) --port $(or $(PORT),7777) $(if $(DRY_RUN),--dry-run)
 demo-engine-test: ## unit tests for the reference engine

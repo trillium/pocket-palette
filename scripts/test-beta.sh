@@ -44,7 +44,7 @@ expect "$stable" PALETTE_URL_SCHEME pocketpalette
 expect "$stable" DISPLAY_NAME PocketPalette
 expect "$stable" ASSETCATALOG_COMPILER_APPICON_NAME AppIcon
 expect "$stable" CONFIGURATION Debug
-if setting "$stable" SWIFT_ACTIVE_COMPILATION_CONDITIONS | grep -qw BETA; then fail "stable build has the BETA condition"; fi
+if grep -qw BETA <<<"$(setting "$stable" SWIFT_ACTIVE_COMPILATION_CONDITIONS)"; then fail "stable build has the BETA condition"; fi
 wexpect Debug PRODUCT_BUNDLE_IDENTIFIER com.trillium.pocketpalette.widget
 wexpect Debug APP_GROUP_ID group.com.trillium.pocketpalette
 
@@ -57,15 +57,15 @@ expect "$beta" PRODUCT_MODULE_NAME PocketPalette
 expect "$beta" ASSETCATALOG_COMPILER_APPICON_NAME AppIcon-Beta
 expect "$beta" CONFIGURATION Beta
 expect "$beta" DEVELOPMENT_TEAM "$(setting "$stable" DEVELOPMENT_TEAM)"
-setting "$beta" SWIFT_ACTIVE_COMPILATION_CONDITIONS | grep -qw BETA || fail "beta build lacks the BETA condition"
-setting "$beta" GCC_PREPROCESSOR_DEFINITIONS | grep -qw 'BETA=1' || fail "beta build lacks BETA=1"
+grep -qw BETA <<<"$(setting "$beta" SWIFT_ACTIVE_COMPILATION_CONDITIONS)" || fail "beta build lacks the BETA condition"
+grep -qw 'BETA=1' <<<"$(setting "$beta" GCC_PREPROCESSOR_DEFINITIONS)" || fail "beta build lacks BETA=1"
 # The widget extension is a child of the beta app id, in the beta App Group, and keeps its own product name.
 wexpect Beta PRODUCT_BUNDLE_IDENTIFIER com.trillium.pocketpalette.beta.widget
 wexpect Beta APP_GROUP_ID group.com.trillium.pocketpalette.beta
 wexpect Beta PALETTE_URL_SCHEME pocketpalette-beta
 wexpect Beta PRODUCT_NAME PocketPaletteWidget
 wexpect Beta DISPLAY_NAME "PocketPalette β"
-wsetting Beta SWIFT_ACTIVE_COMPILATION_CONDITIONS | grep -qw BETA || fail "beta widget lacks the BETA condition"
+grep -qw BETA <<<"$(wsetting Beta SWIFT_ACTIVE_COMPILATION_CONDITIONS)" || fail "beta widget lacks the BETA condition"
 
 # Both targets read the group from the entitlements and Info.plist through the same variable (no hardcoded id left).
 grep -q 'APP_GROUP_ID' "$tmp/App/Resources/PocketPalette.entitlements" "$tmp/Widget/PocketPaletteWidget.entitlements" \

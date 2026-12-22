@@ -44,10 +44,12 @@ while IFS= read -r path; do
     continue
   fi
   [ "$mode" = "--staged" ] || [ -f "$path" ] || continue
-  if body "$path" 2>/dev/null | grep -aEq -e "$pat_key"; then
+  # Process substitution, never a pipe: grep -q stops reading at a match, and under pipefail the writer dying of SIGPIPE
+  # would turn that match into "clean" for any file larger than the pipe buffer.
+  if grep -aEq -e "$pat_key" < <(body "$path" 2>/dev/null); then
     echo "BLOCKED (private key block): $path"
     fail=1
-  elif body "$path" 2>/dev/null | grep -aEq -e "$pat_jwt"; then
+  elif grep -aEq -e "$pat_jwt" < <(body "$path" 2>/dev/null); then
     echo "BLOCKED (JWT-shaped token): $path"
     fail=1
   fi
