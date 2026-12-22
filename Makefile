@@ -64,7 +64,7 @@ lint: ## swiftlint, warnings are errors
 	swiftlint lint --strict --quiet
 secrets: ## block signing material and credentials in tracked files
 	scripts/check-secrets.sh --tracked
-secrets-test: ## the secrets check blocks a credential at the top of a large file
+secrets-test: ## the secrets check blocks a credential at the top of a large file and in a file with a non-ASCII name
 	scripts/test-check-secrets.sh
 demo-engine: ## run the reference Mac engine (HOST=<tailnet ip> PORT=7777 DRY_RUN=1); see tools/demo-engine/README.md
 	python3 tools/demo-engine/engine.py --host $(or $(HOST),127.0.0.1) --port $(or $(PORT),7777) $(if $(DRY_RUN),--dry-run)
