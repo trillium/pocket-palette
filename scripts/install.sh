@@ -33,6 +33,9 @@ fi
 is_placeholder "$TEAM_ID" && die "DEVELOPMENT_TEAM is unset (Config/Base.xcconfig); a device build must be signed"
 
 # Every phone call happens under the phone lock: take it (and restore the stable app afterwards) via phone-session.
+# Both phone-reach calls below (phone-session's and this script's) inherit this, so phone-reach accepts a locked iPhone
+# instead of stopping with reason `locked`; without it a hand-started install stops there. It must be set before the exec.
+export PHONE_REACH_LOCKED_OK=1
 [ -n "${PHONE_SESSION_ACTIVE:-}" ] || exec "$ROOT/scripts/phone-session.sh" "$ROOT/scripts/install.sh" "$mode"
 DEVICE_ID="$(phone-reach --wait 120)" || exit 1
 device="$DEVICE_ID"

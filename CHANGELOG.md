@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Changed
 - Phone delivery is automatic over Tailscale: `make ship-gate` then `make stable-install` (and `make beta`) run `scripts/install.sh` under `scripts/phone-session.sh`, which takes `~/.fm-phone-lock` and runs `DEVICE_ID="$(phone-reach --wait 120)"` before any `devicectl`/`xcodebuild` device call; no link, no tap, no device id to configure. The same-Wi-Fi/`DEVICE_ID` configuration path is removed. `make ota` / `make ota-serve` stay only as a labelled non-captain fallback.
+- `scripts/install.sh` exports `PHONE_REACH_LOCKED_OK=1` before its phone-session exec, so both `phone-reach` calls accept a locked iPhone instead of stopping a hand-started install. It takes effect once the dotfiles `phone-reach` build that reads the variable is installed.
 
 ### Added
 - OTA publishing (non-captain fallback, not the captain's install path): `make ota` (gated, ad-hoc `.ipa` + `itms-services` manifest + install page + 3-build rollback into `~/ota/pocketpalette`), `make ota-serve` (`tailscale serve --https=8782` over a loopback server on 8792, never Funnel), `make ota-test` (stubbed `xcodebuild`, in `make check`), and `docs/ota.md`. Ported from firstmate-share.
