@@ -1,4 +1,7 @@
-# Shape only until a remote exists. `make check` is the real gate and is what pre-push runs.
+# `make check` is the gate; pre-push runs it too. CI runs it on the owner's self-hosted runner pool, on the
+# trillium-macos-sim label: Macs with Xcode and an iPhone simulator runtime. A pool place is a shared Mac that runs the
+# job as that Mac's own user, so the job installs nothing there and leaves no simulator behind. The pool's fork guard
+# refuses a job from a fork's pull request before any step runs.
 name: CI
 on:
   pull_request:
@@ -8,10 +11,32 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    runs-on: macos-latest
+    runs-on: trillium-macos-sim
+    # A hung simulator service would otherwise hold a pool place for GitHub's six-hour default.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # version.sh needs tags and full history
-      - run: brew install xcodegen swiftlint shellcheck
+      # The place's programs come from its own setup. Its shell may leave Homebrew's folder off PATH.
+      - name: Check this place's tools
+        run: |
+          case ":$PATH:" in
+            *:/opt/homebrew/bin:*) ;;
+            *) if [ -d /opt/homebrew/bin ]; then echo /opt/homebrew/bin >>"$GITHUB_PATH"; PATH="/opt/homebrew/bin:$PATH"; fi ;;
+          esac
+          missing=""
+          for tool in xcodegen swiftlint shellcheck xcodebuild python3; do
+            command -v "$tool" >/dev/null || missing="$missing $tool"
+          done
+          [ -z "$missing" ] || { echo "::error::this runner lacks:$missing"; exit 1; }
+          xcodebuild -version | head -1
+          echo "xcodegen $(xcodegen --version) / swiftlint $(swiftlint version) / $(shellcheck --version | sed -n 2p)"
+      - name: Create a throwaway iPhone simulator
+        timeout-minutes: 5
+        run: scripts/ci-simulator.sh create >>"$GITHUB_ENV"
       - run: make check
+      - name: Delete the throwaway iPhone simulator
+        if: always()
+        timeout-minutes: 5
+        run: scripts/ci-simulator.sh delete

@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- CI runs `make check` on the maintainer's self-hosted Mac runner pool (`runs-on: trillium-macos-sim`) instead of GitHub-hosted `macos-latest`. The job installs nothing on the shared Mac, names any missing tool, runs the simulator tests on a throwaway iPhone simulator from `scripts/ci-simulator.sh` that it deletes afterwards, and times out after 45 minutes. `make ci-simulator-test` (in `make check`) covers the simulator script with a stubbed `xcrun`.
 - Phone delivery is automatic over Tailscale: `make ship-gate` then `make stable-install` (and `make beta`) run `scripts/install.sh` under `scripts/phone-session.sh`, which takes `~/.fm-phone-lock` and runs `DEVICE_ID="$(phone-reach --wait 120)"` before any `devicectl`/`xcodebuild` device call; no link, no tap, no device id to configure. The same-Wi-Fi/`DEVICE_ID` configuration path is removed. `make ota` / `make ota-serve` stay only as a labelled non-captain fallback.
 - `scripts/install.sh` exports `PHONE_REACH_LOCKED_OK=1` before its phone-session exec, so both `phone-reach` calls accept a locked iPhone instead of stopping a hand-started install. It takes effect once the dotfiles `phone-reach` build that reads the variable is installed.
 
