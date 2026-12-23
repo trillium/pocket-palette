@@ -16,6 +16,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `make ship-gate` (`scripts/ship-gate.sh`, `scripts/smoke.sh`): unmerged-branch check (`make unmerged`), tip and clean tree, `make check`, then a simulator smoke run of the built app, which prints `FMSelfCheck: ok` under `-FMSelfCheck 1`.
 - Tests in `make check`: `scripts/test-beta.sh`, `scripts/test-ship-gate.sh` (gate refusals, `stable-install` pass check and `beta` with `devicectl` stubbed), `scripts/test-unmerged-branches.sh`, `SelfCheckTests`.
 
+### Fixed
+- `scripts/check-secrets.sh` blocks a private key or JWT near the top of a large file. It could report such a file as clean, because `grep -q` in a pipe under `pipefail` loses its match when the writer dies of SIGPIPE. `make secrets-test` (in `make check`) covers it.
+- `make shell` passes on shellcheck 0.12.0 (SC2337): the same pattern is gone from `scripts/doctor.sh`, `scripts/test-beta.sh` and `scripts/version.sh`.
+
 ### Changed
 - The App Group and the widget link scheme now come from `APP_GROUP_ID` / `PALETTE_URL_SCHEME` in `Config/*.xcconfig` (entitlements and Info.plist) instead of being hardcoded; stable values are unchanged.
 
