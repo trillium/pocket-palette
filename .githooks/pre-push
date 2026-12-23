@@ -1,3 +1,7 @@
 #!/usr/bin/env sh
 # Nothing leaves the machine unless the gate is green.
+# A push from a linked worktree runs this hook with GIT_DIR set (githooks(5)). Left set, every `git -C <throwaway repo>`
+# in the gate's tests acts on this repository instead: stray commits, tags and branches, and `git init` sets
+# core.bare=true. git names the variables that point at a repository; clear them so git finds it from the working tree.
+for var in $(git rev-parse --local-env-vars); do unset "$var"; done
 exec make check
