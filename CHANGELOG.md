@@ -19,6 +19,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 - `scripts/check-secrets.sh` blocks a private key or JWT near the top of a large file. It could report such a file as clean, because `grep -q` in a pipe under `pipefail` loses its match when the writer dies of SIGPIPE. `make secrets-test` (in `make check`) covers it.
+- `scripts/check-secrets.sh` blocks a private key or JWT in a file with a non-ASCII name, and applies its filename rule to such names (`β.p8`). It read git's quoted path output, so a name like `notes β.txt` named no file and matched no rule; it now reads `-z` output, and lowercases names byte-wise so a Latin-1 name keeps its extension. `make secrets-test` covers both.
 - `make shell` passes on shellcheck 0.12.0 (SC2337): the same pattern is gone from `scripts/doctor.sh`, `scripts/test-beta.sh` and `scripts/version.sh`.
 
 ### Changed
