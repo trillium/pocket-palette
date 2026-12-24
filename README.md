@@ -15,6 +15,8 @@ The phone does not know which automation engine runs on the Mac. It talks to a s
 3. `make test` runs the unit tests on a simulator. No Apple account needed.
 4. `make check` is the full gate: shell, lint, secrets, tests.
 
+CI (`.github/workflows/ci.yml`) runs `make check` on every pull request on the maintainer's self-hosted Mac runner pool, label `trillium-macos-sim`, not on GitHub-hosted runners. A pool Mac is shared, so the job installs nothing and fails naming any tool the Mac lacks; `scripts/ci-simulator.sh` gives `make test` a throwaway iPhone simulator and deletes it afterwards (`make ci-simulator-test`). Pull requests from forks do not run there: the pool refuses their jobs.
+
 Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set `DEVELOPMENT_TEAM`. Set `PALETTE_SERVER_HOST` there to prefill the Mac address, or enter it in Settings. TestFlight steps: `docs/day-one-checklist.md`; credentials: `docs/signing.md`.
 
 ## Install on the iPhone (automatic, over Tailscale)

@@ -3,7 +3,7 @@ SHELL := /bin/bash
 LEDGER ?= $(HOME)/.ios-install-ledger.tsv
 SCRIPT_FILES := $(wildcard scripts/*.sh) $(wildcard .githooks/*)
 
-.PHONY: help doctor generate build device-compile test ota-test ota ota-serve beta-test ship-gate-test unmerged-test unmerged ship-gate pre-push-test phone-session-test phone-session beta stable-install archive archive-unsigned upload version release test-version check lint shell secrets secrets-test hooks clean
+.PHONY: help doctor generate build device-compile test ota-test ota ota-serve beta-test ship-gate-test unmerged-test unmerged ship-gate pre-push-test phone-session-test ci-simulator-test phone-session beta stable-install archive archive-unsigned upload version release test-version check lint shell secrets secrets-test hooks clean
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/'
 
@@ -36,6 +36,8 @@ pre-push-test: ## a push from a linked worktree leaves the repository's branches
 	scripts/test-pre-push.sh
 phone-session-test: ## the phone-session wrapper: lock, restore check, unreachable marker, timeout (xcrun stubbed, temp HOME)
 	scripts/test-phone-session.sh
+ci-simulator-test: ## CI's throwaway simulator: runtime pick, create and delete (xcrun stubbed)
+	scripts/test-ci-simulator.sh
 unmerged: ## list fm/*, macbook/*, macbook-wip/* branches with commits not on main (UNMERGED_ARGS=--all scans every app repo); exit 1 if any
 	scripts/unmerged-branches.sh $(UNMERGED_ARGS)
 ship-gate: ## prove an integrated head: unmerged-free, HEAD = main tip, clean tree, make check, built-app smoke; writes build/ship-pass/<sha>.json
@@ -58,7 +60,7 @@ archive-unsigned: ## unsigned archive: proves it compiles, cannot be uploaded
 upload: ## TestFlight upload; DRY RUN unless CONFIRM=1
 	CONFIRM_UPLOAD=$(if $(CONFIRM),1,0) scripts/upload.sh
 
-check: shell lint secrets secrets-test test-version ota-test beta-test ship-gate-test unmerged-test pre-push-test phone-session-test demo-engine-test test ## the single green gate; must pass at every commit
+check: shell lint secrets secrets-test test-version ota-test beta-test ship-gate-test unmerged-test pre-push-test phone-session-test ci-simulator-test demo-engine-test test ## the single green gate; must pass at every commit
 shell: ## syntax + shellcheck
 	@for f in $(SCRIPT_FILES); do bash -n "$$f" || exit 1; done
 	shellcheck -x $(SCRIPT_FILES)
