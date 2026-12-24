@@ -31,7 +31,8 @@ jobs:
             command -v "$tool" >/dev/null || missing="$missing $tool"
           done
           [ -z "$missing" ] || { echo "::error::this runner lacks:$missing"; exit 1; }
-          xcodebuild -version | head -1
+          # sed, not head: the runner leaves SIGPIPE ignored, so xcodebuild throws on a pipe closed before its last line.
+          xcodebuild -version | sed -n 1p
           echo "xcodegen $(xcodegen --version) / swiftlint $(swiftlint version) / $(shellcheck --version | sed -n 2p)"
       - name: Create a throwaway iPhone simulator
         timeout-minutes: 5
