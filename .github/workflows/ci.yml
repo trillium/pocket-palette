@@ -12,8 +12,9 @@ concurrency:
 jobs:
   check:
     runs-on: trillium-macos-sim
-    # A hung simulator service would otherwise hold a pool place for GitHub's six-hour default.
-    timeout-minutes: 45
+    # The job keeps GitHub's six-hour default: before the first step, the place waits for the Mac's simulator turn lock,
+    # which the Mac's phone runner holds through jobs of an hour or more, and that wait counts toward the job's limit.
+    # Each step that uses the simulator has its own limit instead, so a hung simulator service still frees the place.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,6 +37,7 @@ jobs:
         timeout-minutes: 5
         run: scripts/ci-simulator.sh create >>"$GITHUB_ENV"
       - run: make check
+        timeout-minutes: 30
       - name: Delete the throwaway iPhone simulator
         if: always()
         timeout-minutes: 5
